@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WordWiz Kids — Learn!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --coral:  #FF5F57;
+      --yellow: #FFB800;
+      --teal:   #00C9A7;
+      --purple: #8B5CF6;
+      --bg:     #F7F4FF;
+      --dark:   #1A1A2E;
+      --card:   #FFFFFF;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--dark); margin: 0; min-height: 100vh; overflow-x: hidden; }
+    h1,h2,h3,h4,.brand { font-family: 'Baloo 2', sans-serif; }
+
+    /* ── Screens ── */
+    .screen { display: none; min-height: 100vh; }
+    .screen.active { display: flex; flex-direction: column; }
+
+    /* ── Buttons ── */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Baloo 2', sans-serif; font-weight: 700; border: none; border-radius: 50px; cursor: pointer; transition: transform 0.15s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.15s ease; text-decoration: none; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(1px); }
+    .btn-coral  { background: var(--coral);  color: #fff; box-shadow: 0 4px 0 #c93d36, 0 6px 20px rgba(255,95,87,.3); }
+    .btn-coral:hover  { box-shadow: 0 6px 0 #c93d36, 0 10px 28px rgba(255,95,87,.4); }
+    .btn-teal   { background: var(--teal);   color: #fff; box-shadow: 0 4px 0 #009c82, 0 6px 20px rgba(0,201,167,.3); }
+    .btn-teal:hover   { box-shadow: 0 6px 0 #009c82, 0 10px 28px rgba(0,201,167,.4); }
+    .btn-yellow { background: var(--yellow); color: #1A1A2E; box-shadow: 0 4px 0 #c89200, 0 6px 20px rgba(255,184,0,.3); }
+    .btn-yellow:hover { box-shadow: 0 6px 0 #c89200, 0 10px 28px rgba(255,184,0,.4); }
+    .btn-purple { background: var(--purple); color: #fff; box-shadow: 0 4px 0 #6d28d9, 0 6px 20px rgba(139,92,246,.3); }
+    .btn-purple:hover { box-shadow: 0 6px 0 #6d28d9, 0 10px 28px rgba(139,92,246,.4); }
+    .btn-ghost  { background: transparent; color: var(--dark); border: 2px solid rgba(26,26,46,.15); }
+    .btn-ghost:hover  { border-color: var(--coral); color: var(--coral); box-shadow: none; }
+    .btn-lg { font-size: 1.1rem; padding: 14px 36px; }
+    .btn-md { font-size: 0.95rem; padding: 11px 24px; }
+    .btn-sm { font-size: 0.82rem; padding: 8px 18px; }
+
+    /* ── Card ── */
+    .card { background: var(--card); border-radius: 24px; border: 1.5px solid rgba(26,26,46,.06); box-shadow: 0 1px 2px rgba(26,26,46,.03), 0 4px 12px rgba(26,26,46,.06), 0 16px 40px rgba(26,26,46,.07); }
+
+    /* ── Top Bar ── */
+    #topbar { background: rgba(255,255,255,.9); backdrop-filter: blur(12px); border-bottom: 1.5px solid rgba(26,26,46,.07); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+    .tb-logo { font-family: 'Baloo 2', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--dark); text-decoration: none; }
+    .tb-logo span { color: var(--coral); }
+    .xp-bar-wrap { flex: 1; max-width: 260px; margin: 0 20px; }
+    .xp-label { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 700; color: rgba(26,26,46,.5); margin-bottom: 4px; }
+    .xp-track { height: 8px; background: rgba(26,26,46,.08); border-radius: 4px; overflow: hidden; }
+    .xp-fill  { height: 100%; background: linear-gradient(90deg, var(--coral), #FF9F43); border-radius: 4px; transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+    .streak-badge { display: flex; align-items: center; gap: 6px; background: rgba(255,184,0,.12); border: 1.5px solid rgba(255,184,0,.3); border-radius: 50px; padding: 6px 14px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 0.9rem; color: #B07800; }
+    .user-chip { display: flex; align-items: center; gap: 8px; }
+    .avatar-sm { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; background: rgba(255,95,87,.1); border: 2px solid rgba(255,95,87,.2); }
+
+    /* ════════════════════════════════
+       SCREEN: ONBOARDING
+    ════════════════════════════════ */
+    #screen-onboard { background: linear-gradient(160deg, #FFF8F0 0%, #F7F4FF 100%); align-items: center; justify-content: center; padding: 40px 20px; }
+    #screen-onboard::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse 60% 70% at 30% 30%, rgba(255,95,87,.1) 0%, transparent 65%), radial-gradient(ellipse 50% 60% at 80% 70%, rgba(139,92,246,.1) 0%, transparent 60%); pointer-events: none; }
+    .onboard-card { width: 100%; max-width: 480px; padding: 48px 40px; position: relative; z-index: 1; }
+    .onboard-emoji { font-size: 3rem; text-align: center; display: block; margin-bottom: 12px; }
+    .onboard-card h1 { font-size: 2rem; font-weight: 800; text-align: center; letter-spacing: -0.03em; margin-bottom: 6px; }
+    .onboard-card .sub { text-align: center; color: rgba(26,26,46,.55); font-size: 0.95rem; line-height: 1.6; margin-bottom: 32px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; font-weight: 700; font-size: 0.85rem; color: rgba(26,26,46,.6); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 8px; }
+    .form-input { width: 100%; padding: 14px 18px; border: 2px solid rgba(26,26,46,.12); border-radius: 16px; font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 600; color: var(--dark); background: #FAFAFA; transition: border-color 0.2s ease, box-shadow 0.2s ease; outline: none; }
+    .form-input:focus { border-color: var(--coral); box-shadow: 0 0 0 4px rgba(255,95,87,.1); background: #fff; }
+    .grade-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grade-btn { padding: 12px 8px; border: 2px solid rgba(26,26,46,.1); border-radius: 14px; background: #FAFAFA; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 0.85rem; color: rgba(26,26,46,.6); cursor: pointer; transition: all 0.15s ease; text-align: center; }
+    .grade-btn:hover { border-color: var(--coral); color: var(--coral); background: rgba(255,95,87,.05); }
+    .grade-btn.selected { border-color: var(--coral); background: rgba(255,95,87,.1); color: var(--coral); box-shadow: 0 0 0 3px rgba(255,95,87,.15); }
+    .avatar-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .avatar-btn { width: 48px; height: 48px; border-radius: 12px; border: 2px solid transparent; background: rgba(26,26,46,.04); font-size: 1.4rem; cursor: pointer; transition: all 0.15s ease; display: flex; align-items: center; justify-content: center; }
+    .avatar-btn:hover { background: rgba(255,95,87,.08); border-color: rgba(255,95,87,.3); }
+    .avatar-btn.selected { border-color: var(--coral); background: rgba(255,95,87,.12); box-shadow: 0 0 0 3px rgba(255,95,87,.15); }
+    .error-msg { color: var(--coral); font-size: 0.82rem; font-weight: 700; margin-top: 8px; display: none; }
+    .error-msg.show { display: block; }
+
+    /* ════════════════════════════════
+       SCREEN: DASHBOARD
+    ════════════════════════════════ */
+    #screen-dashboard .main { flex: 1; max-width: 900px; width: 100%; margin: 0 auto; padding: 32px 24px; }
+    .welcome-row { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 28px; }
+    .welcome-row h2 { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 4px; }
+    .welcome-row .sub-greet { color: rgba(26,26,46,.5); font-size: 0.9rem; }
+    .stats-row { display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+    .stat-chip { display: flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 50px; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 0.9rem; }
+    .stat-chip.xp   { background: rgba(255,95,87,.1); color: #c93d36; }
+    .stat-chip.wds  { background: rgba(0,201,167,.1); color: #009c82; }
+    .stat-chip.lvl  { background: rgba(139,92,246,.1); color: #6d28d9; }
+    .action-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+    .action-card { padding: 28px 20px; border-radius: 20px; cursor: pointer; transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s ease; text-align: center; border: none; }
+    .action-card:hover { transform: translateY(-6px); box-shadow: 0 12px 32px rgba(0,0,0,.12); }
+    .action-card .ac-icon { font-size: 2.2rem; margin-bottom: 12px; display: block; }
+    .action-card h3 { font-size: 1rem; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.01em; }
+    .action-card p { font-size: 0.8rem; line-height: 1.5; opacity: .75; }
+    .ac-learn  { background: linear-gradient(135deg, #FF5F57, #FF9F43); color: #fff; box-shadow: 0 6px 20px rgba(255,95,87,.25); }
+    .ac-quiz   { background: linear-gradient(135deg, #8B5CF6, #EC4899); color: #fff; box-shadow: 0 6px 20px rgba(139,92,246,.25); }
+    .ac-words  { background: linear-gradient(135deg, #00C9A7, #00B4D8); color: #fff; box-shadow: 0 6px 20px rgba(0,201,167,.25); }
+    .wotd-card { padding: 24px 28px; margin-bottom: 28px; }
+    .wotd-label { font-size: 0.72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(26,26,46,.4); margin-bottom: 12px; }
+    .wotd-word { font-family: 'Baloo 2', sans-serif; font-size: 1.8rem; font-weight: 800; letter-spacing: -.03em; color: var(--dark); }
+    .wotd-phonetic { font-size: 0.85rem; color: rgba(26,26,46,.45); font-style: italic; margin-bottom: 10px; }
+    .wotd-def { font-size: 0.9rem; line-height: 1.65; color: rgba(26,26,46,.65); padding: 12px 16px; background: rgba(255,95,87,.06); border-left: 3px solid var(--coral); border-radius: 0 10px 10px 0; }
+    .progress-card { padding: 24px 28px; }
+    .progress-card h3 { font-family: 'Baloo 2', sans-serif; font-size: 1rem; font-weight: 800; margin-bottom: 4px; }
+    .progress-card .sub { font-size: 0.82rem; color: rgba(26,26,46,.5); margin-bottom: 16px; }
+    .prog-bar-bg { height: 12px; background: rgba(26,26,46,.08); border-radius: 6px; overflow: hidden; }
+    .prog-bar-fill { height: 100%; background: linear-gradient(90deg, var(--teal), #00B4D8); border-radius: 6px; transition: width .8s cubic-bezier(0.34,1.56,0.64,1); }
+    .prog-labels { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; color: rgba(26,26,46,.45); margin-top: 8px; }
+
+    /* ════════════════════════════════
+       SCREEN: LEARN
+    ════════════════════════════════ */
+    #screen-learn .main { flex: 1; max-width: 640px; margin: 0 auto; padding: 32px 24px; width: 100%; display: flex; flex-direction: column; }
+    .learn-header { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+    .learn-header .back-btn { width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(26,26,46,.1); background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem; transition: all .2s ease; flex-shrink: 0; }
+    .learn-header .back-btn:hover { border-color: var(--coral); color: var(--coral); }
+    .learn-progress-wrap { flex: 1; }
+    .learn-progress-label { font-size: 0.8rem; font-weight: 700; color: rgba(26,26,46,.5); margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .learn-progress-bg { height: 8px; background: rgba(26,26,46,.08); border-radius: 4px; overflow: hidden; }
+    .learn-progress-fill { height: 100%; background: linear-gradient(90deg, var(--coral), #FF9F43); border-radius: 4px; transition: width .4s cubic-bezier(0.34,1.56,0.64,1); }
+    .word-card-big { flex: 1; padding: 40px 36px; margin-bottom: 24px; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; min-height: 380px; }
+    .wc-emoji { font-size: 4rem; margin-bottom: 16px; }
+    .wc-word  { font-family: 'Baloo 2', sans-serif; font-size: 2.6rem; font-weight: 800; letter-spacing: -.03em; color: var(--dark); margin-bottom: 4px; }
+    .wc-phonetic { font-size: 0.9rem; color: rgba(26,26,46,.4); font-style: italic; margin-bottom: 8px; }
+    .pos-badge { display: inline-flex; align-items: center; padding: 4px 14px; border-radius: 50px; font-size: 0.75rem; font-weight: 700; margin-bottom: 20px; background: rgba(139,92,246,.1); color: #6d28d9; }
+    .wc-divider { width: 40px; height: 3px; background: linear-gradient(90deg, var(--coral), var(--yellow)); border-radius: 2px; margin: 0 auto 20px; }
+    .wc-definition { font-size: 1.05rem; line-height: 1.7; color: rgba(26,26,46,.8); margin-bottom: 16px; }
+    .wc-example { font-size: 0.88rem; line-height: 1.65; color: rgba(26,26,46,.5); font-style: italic; padding: 12px 16px; background: rgba(255,95,87,.05); border-radius: 12px; border-left: 3px solid var(--coral); text-align: left; }
+    .learn-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* ════════════════════════════════
+       SCREEN: QUIZ
+    ════════════════════════════════ */
+    #screen-quiz .main { flex: 1; max-width: 640px; margin: 0 auto; padding: 32px 24px; width: 100%; display: flex; flex-direction: column; }
+    .quiz-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+    .quiz-counter { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 0.9rem; color: rgba(26,26,46,.5); }
+    .quiz-score-chip { display: flex; align-items: center; gap: 6px; background: rgba(0,201,167,.1); border: 1.5px solid rgba(0,201,167,.25); border-radius: 50px; padding: 6px 14px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 0.9rem; color: #009c82; }
+    .quiz-question { font-family: 'Baloo 2', sans-serif; font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; margin-bottom: 8px; }
+    .quiz-word-highlight { color: var(--coral); }
+    .quiz-emoji-display { font-size: 3.5rem; text-align: center; margin: 20px 0; }
+    .options-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+    .option-btn { padding: 16px 20px; border-radius: 16px; border: 2px solid rgba(26,26,46,.1); background: #fff; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.95rem; color: var(--dark); cursor: pointer; text-align: left; transition: border-color .15s ease, background .15s ease, transform .15s cubic-bezier(0.34,1.56,0.64,1); display: flex; align-items: center; gap: 14px; }
+    .option-btn:hover:not(:disabled) { border-color: var(--purple); background: rgba(139,92,246,.05); transform: translateX(4px); }
+    .option-btn:disabled { cursor: not-allowed; }
+    .option-btn.correct { border-color: var(--teal); background: rgba(0,201,167,.1); color: #009c82; }
+    .option-btn.wrong   { border-color: var(--coral); background: rgba(255,95,87,.08); color: #c93d36; opacity: .7; }
+    .option-letter { width: 32px; height: 32px; border-radius: 50%; background: rgba(26,26,46,.06); font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .correct .option-letter { background: var(--teal); color: #fff; }
+    .wrong   .option-letter { background: var(--coral); color: #fff; }
+    .feedback-box { padding: 14px 18px; border-radius: 14px; font-size: 0.9rem; font-weight: 600; line-height: 1.55; margin-bottom: 16px; display: none; }
+    .feedback-box.correct-fb { background: rgba(0,201,167,.1); border: 1.5px solid rgba(0,201,167,.25); color: #006a56; display: flex; gap: 10px; }
+    .feedback-box.wrong-fb   { background: rgba(255,95,87,.08); border: 1.5px solid rgba(255,95,87,.2); color: #8b1e19; display: flex; gap: 10px; }
+    .xp-pop { position: fixed; top: 80px; right: 24px; background: var(--teal); color: #fff; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 1rem; padding: 10px 20px; border-radius: 50px; box-shadow: 0 4px 20px rgba(0,201,167,.4); z-index: 200; opacity: 0; transform: translateY(-10px); transition: opacity .3s ease, transform .3s ease; }
+    .xp-pop.show { opacity: 1; transform: translateY(0); }
+
+    /* ════════════════════════════════
+       SCREEN: MY WORDS
+    ════════════════════════════════ */
+    #screen-mywords .main { flex: 1; max-width: 900px; margin: 0 auto; padding: 32px 24px; width: 100%; }
+    .filter-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; align-items: center; }
+    .filter-chip { padding: 7px 18px; border-radius: 50px; border: 2px solid rgba(26,26,46,.1); background: #fff; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 0.82rem; color: rgba(26,26,46,.6); cursor: pointer; transition: all .15s ease; }
+    .filter-chip:hover  { border-color: var(--coral); color: var(--coral); }
+    .filter-chip.active { background: var(--coral); border-color: var(--coral); color: #fff; }
+    .my-words-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+    .mw-card { padding: 20px 16px; border-radius: 18px; text-align: center; transition: transform .2s cubic-bezier(0.34,1.56,0.64,1); }
+    .mw-card:hover { transform: translateY(-4px); }
+    .mw-emoji  { font-size: 2rem; margin-bottom: 10px; display: block; }
+    .mw-word   { font-family: 'Baloo 2', sans-serif; font-size: 1rem; font-weight: 800; letter-spacing: -.01em; margin-bottom: 6px; }
+    .mw-def    { font-size: 0.75rem; line-height: 1.5; color: rgba(26,26,46,.5); margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .mastery-badge { font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 50px; display: inline-block; }
+    .mastery-new      { background: rgba(255,184,0,.15); color: #B07800; }
+    .mastery-learning { background: rgba(139,92,246,.12); color: #6d28d9; }
+    .mastery-mastered { background: rgba(0,201,167,.12); color: #009c82; }
+    .empty-state { text-align: center; padding: 60px 20px; color: rgba(26,26,46,.4); }
+    .empty-state .es-emoji { font-size: 4rem; display: block; margin-bottom: 16px; }
+    .empty-state h3 { font-family: 'Baloo 2', sans-serif; font-size: 1.2rem; font-weight: 800; margin-bottom: 8px; color: rgba(26,26,46,.6); }
+
+    /* ════════════════════════════════
+       SCREEN: CELEBRATION
+    ════════════════════════════════ */
+    #screen-celebrate { background: linear-gradient(160deg, #FFF8F0, #F0FFF9); align-items: center; justify-content: center; padding: 40px 20px; text-align: center; }
+    .celebrate-card { max-width: 480px; width: 100%; padding: 48px 36px; }
+    .celebrate-card .big-emoji { font-size: 5rem; display: block; margin-bottom: 16px; }
+    .celebrate-card h2 { font-size: 2.2rem; font-weight: 800; letter-spacing: -.03em; margin-bottom: 12px; }
+    .celebrate-card p { font-size: 1rem; line-height: 1.7; color: rgba(26,26,46,.6); margin-bottom: 28px; }
+    .score-circle { width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, var(--coral), #FF9F43); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 28px; box-shadow: 0 8px 32px rgba(255,95,87,.3); }
+    .score-circle .sc-num { font-family: 'Baloo 2', sans-serif; font-size: 2rem; font-weight: 800; color: #fff; line-height: 1; }
+    .score-circle .sc-label { font-size: 0.7rem; font-weight: 700; color: rgba(255,255,255,.8); text-transform: uppercase; letter-spacing: .08em; }
+    .xp-gained-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(0,201,167,.12); border: 2px solid rgba(0,201,167,.25); border-radius: 50px; padding: 10px 24px; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 1.1rem; color: #009c82; margin-bottom: 28px; }
+    .celebrate-actions { display: flex; flex-direction: column; gap: 12px; }
+
+    /* ── Nav bottom bar ── */
+    #bottomnav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1.5px solid rgba(26,26,46,.08); padding: 8px 0 max(env(safe-area-inset-bottom), 8px); z-index: 50; }
+    .bn-inner { display: flex; justify-content: space-around; max-width: 600px; margin: 0 auto; }
+    .bn-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 16px; border-radius: 12px; border: none; background: transparent; cursor: pointer; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.7rem; color: rgba(26,26,46,.5); transition: color .15s ease; }
+    .bn-btn.active { color: var(--coral); }
+    .bn-btn .bn-icon { font-size: 1.3rem; }
+
+    @keyframes confetti-fall { 0% { transform: translateY(-20px) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+    .confetti-piece { position: fixed; width: 8px; height: 8px; border-radius: 2px; pointer-events: none; animation: confetti-fall linear forwards; z-index: 300; }
+
+    @media (max-width: 600px) {
+      .action-grid { grid-template-columns: 1fr; gap: 12px; }
+      .learn-actions { grid-template-columns: 1fr; }
+      .word-card-big { padding: 28px 20px; }
+      .wc-word { font-size: 2rem; }
+      #bottomnav { display: block; }
+      #screen-dashboard .main, #screen-learn .main, #screen-quiz .main, #screen-mywords .main { padding-bottom: 80px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ TOP BAR ═══ -->
+<div id="topbar" style="display:none;">
+  <a href="index.html" class="tb-logo">Word<span>Wiz</span></a>
+  <div class="xp-bar-wrap">
+    <div class="xp-label">
+      <span id="tb-level">Level 1</span>
+      <span id="tb-xp-text">0 XP</span>
+    </div>
+    <div class="xp-track"><div class="xp-fill" id="tb-xp-fill" style="width:0%"></div></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div class="streak-badge" id="tb-streak">🔥 1 day</div>
+    <div class="user-chip">
+      <div class="avatar-sm" id="tb-avatar">⭐</div>
+      <span style="font-weight:700;font-size:.9rem;" id="tb-name">—</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: ONBOARDING ═══ -->
+<div id="screen-onboard" class="screen active">
+  <div class="onboard-card card">
+    <span class="onboard-emoji">🎓</span>
+    <h1>Welcome to WordWiz!</h1>
+    <p class="sub">Start your vocabulary adventure. Tell us a little about yourself and we'll personalize your learning journey.</p>
+
+    <div class="form-group">
+      <label>Your Name</label>
+      <input type="text" id="inp-name" class="form-input" placeholder="e.g. Emma, Jake, Lily…" maxlength="30" autocomplete="off" />
+      <div class="error-msg" id="err-name">Please enter your name to continue!</div>
+    </div>
+
+    <div class="form-group">
+      <label>Your Grade</label>
+      <div class="grade-grid">
+        <button class="grade-btn" data-grade="1">Grade 1<br><small>Age 6–7</small></button>
+        <button class="grade-btn" data-grade="2">Grade 2<br><small>Age 7–8</small></button>
+        <button class="grade-btn selected" data-grade="3">Grade 3<br><small>Age 8–9</small></button>
+        <button class="grade-btn" data-grade="4">Grade 4<br><small>Age 9–10</small></button>
+        <button class="grade-btn" data-grade="5">Grade 5<br><small>Age 10–11</small></button>
+        <button class="grade-btn" data-grade="6">Grade 6<br><small>Age 11–12</small></button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Pick an Avatar</label>
+      <div class="avatar-grid" id="avatar-grid">
+        <button class="avatar-btn selected" data-avatar="⭐">⭐</button>
+        <button class="avatar-btn" data-avatar="🦁">🦁</button>
+        <button class="avatar-btn" data-avatar="🐙">🐙</button>
+        <button class="avatar-btn" data-avatar="🦋">🦋</button>
+        <button class="avatar-btn" data-avatar="🐸">🐸</button>
+        <button class="avatar-btn" data-avatar="🦊">🦊</button>
+        <button class="avatar-btn" data-avatar="🐧">🐧</button>
+        <button class="avatar-btn" data-avatar="🦄">🦄</button>
+        <button class="avatar-btn" data-avatar="🐢">🐢</button>
+        <button class="avatar-btn" data-avatar="🦅">🦅</button>
+        <button class="avatar-btn" data-avatar="🐬">🐬</button>
+        <button class="avatar-btn" data-avatar="🐲">🐲</button>
+      </div>
+    </div>
+
+    <button class="btn btn-coral btn-lg" style="width:100%;margin-top:8px;" id="btn-start">
+      🚀 Start Learning!
+    </button>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: DASHBOARD ═══ -->
+<div id="screen-dashboard" class="screen">
+  <div class="main">
+    <div class="welcome-row">
+      <div>
+        <h2 id="dash-greeting">Good morning, Emma! 👋</h2>
+        <div class="sub-greet" id="dash-sub">Ready for today's word adventure?</div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-chip xp">⭐ <span id="dash-xp">0 XP</span></div>
+      <div class="stat-chip wds">📚 <span id="dash-words">0 words learned</span></div>
+      <div class="stat-chip lvl">🏅 <span id="dash-level">Level 1</span></div>
+    </div>
+
+    <div class="action-grid">
+      <button class="action-card ac-learn" onclick="startLearn()">
+        <span class="ac-icon">📖</span>
+        <h3>Learn Words</h3>
+        <p>Discover 8 new words with definitions and examples</p>
+      </button>
+      <button class="action-card ac-quiz" onclick="startQuiz()">
+        <span class="ac-icon">🎮</span>
+        <h3>Take a Quiz</h3>
+        <p>Test your knowledge and earn XP points</p>
+      </button>
+      <button class="action-card ac-words" onclick="showScreen('mywords')">
+        <span class="ac-icon">📝</span>
+        <h3>My Words</h3>
+        <p>Review all the words you've learned so far</p>
+      </button>
+    </div>
+
+    <div class="card wotd-card" id="wotd-card">
+      <div class="wotd-label">✨ Word of the Day</div>
+      <div style="display:flex;align-items:flex-start;gap:16px;">
+        <div style="font-size:2.4rem;" id="wotd-emoji">🌟</div>
+        <div>
+          <div class="wotd-word" id="wotd-word">—</div>
+          <div class="wotd-phonetic" id="wotd-phonetic">—</div>
+          <div class="wotd-def" id="wotd-def">Loading today's word…</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card progress-card">
+      <h3>Level Progress</h3>
+      <div class="sub" id="prog-sub">Keep learning to level up!</div>
+      <div class="prog-bar-bg"><div class="prog-bar-fill" id="prog-fill" style="width:0%"></div></div>
+      <div class="prog-labels">
+        <span id="prog-lv-cur">Level 1</span>
+        <span id="prog-lv-next">Level 2 (100 XP)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: LEARN ═══ -->
+<div id="screen-learn" class="screen">
+  <div class="main">
+    <div class="learn-header">
+      <button class="back-btn" onclick="showScreen('dashboard')">←</button>
+      <div class="learn-progress-wrap">
+        <div class="learn-progress-label">
+          <span>Learning Words</span>
+          <span id="learn-counter">1 / 8</span>
+        </div>
+        <div class="learn-progress-bg">
+          <div class="learn-progress-fill" id="learn-prog-fill" style="width:12.5%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card word-card-big" id="learn-card">
+      <div class="wc-emoji" id="lc-emoji">🌟</div>
+      <div class="wc-word" id="lc-word">Word</div>
+      <div class="wc-phonetic" id="lc-phonetic">/ˈwɜːrd/</div>
+      <span class="pos-badge" id="lc-pos">adjective</span>
+      <div class="wc-divider"></div>
+      <div class="wc-definition" id="lc-def">Definition goes here.</div>
+      <div class="wc-example" id="lc-example">"Example sentence goes here."</div>
+    </div>
+
+    <div class="learn-actions">
+      <button class="btn btn-ghost btn-md" style="justify-content:center;" onclick="learnAction(false)">
+        🔄 Practice More
+      </button>
+      <button class="btn btn-coral btn-md" style="justify-content:center;" onclick="learnAction(true)">
+        ✓ Got It!
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: QUIZ ═══ -->
+<div id="screen-quiz" class="screen">
+  <div class="main">
+    <div class="quiz-header">
+      <button class="btn btn-ghost btn-sm" onclick="showScreen('dashboard')">← Back</button>
+      <div class="quiz-counter" id="quiz-counter">Question 1 / 8</div>
+      <div class="quiz-score-chip">⭐ <span id="quiz-score-disp">0</span></div>
+    </div>
+
+    <div class="quiz-question">What does <span class="quiz-word-highlight" id="q-word">—</span> mean?</div>
+    <div class="quiz-emoji-display" id="q-emoji">🌟</div>
+
+    <div class="options-list" id="options-list">
+      <button class="option-btn" data-idx="0" onclick="selectOption(this)"><span class="option-letter">A</span><span class="option-text"></span></button>
+      <button class="option-btn" data-idx="1" onclick="selectOption(this)"><span class="option-letter">B</span><span class="option-text"></span></button>
+      <button class="option-btn" data-idx="2" onclick="selectOption(this)"><span class="option-letter">C</span><span class="option-text"></span></button>
+      <button class="option-btn" data-idx="3" onclick="selectOption(this)"><span class="option-letter">D</span><span class="option-text"></span></button>
+    </div>
+
+    <div class="feedback-box" id="feedback-box"></div>
+    <button class="btn btn-coral btn-md" style="width:100%;" id="btn-next-q" onclick="nextQuestion()" disabled>
+      Next Question →
+    </button>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: MY WORDS ═══ -->
+<div id="screen-mywords" class="screen">
+  <div class="main">
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;">
+      <button class="back-btn learn-header" onclick="showScreen('dashboard')" style="width:40px;height:40px;border-radius:50%;border:2px solid rgba(26,26,46,.1);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;">←</button>
+      <h2 style="font-size:1.6rem;font-weight:800;letter-spacing:-.02em;margin:0;">My Words</h2>
+    </div>
+
+    <div class="filter-row">
+      <button class="filter-chip active" data-filter="all" onclick="filterWords(this,'all')">All Words</button>
+      <button class="filter-chip" data-filter="mastered" onclick="filterWords(this,'mastered')">⭐ Mastered</button>
+      <button class="filter-chip" data-filter="learning" onclick="filterWords(this,'learning')">📖 Learning</button>
+    </div>
+
+    <div class="my-words-grid" id="my-words-grid">
+      <div class="empty-state" style="grid-column:1/-1;">
+        <span class="es-emoji">📚</span>
+        <h3>No words yet!</h3>
+        <p>Start learning to build your word collection.</p>
+        <button class="btn btn-coral btn-md" onclick="startLearn()" style="margin-top:16px;">Learn Words →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: CELEBRATE ═══ -->
+<div id="screen-celebrate" class="screen">
+  <div class="card celebrate-card">
+    <span class="big-emoji" id="cel-emoji">🎉</span>
+    <h2 id="cel-title">Amazing Work!</h2>
+    <p id="cel-message">You've completed the quiz!</p>
+    <div class="score-circle">
+      <span class="sc-num" id="cel-score">8/8</span>
+      <span class="sc-label">Correct</span>
+    </div>
+    <div class="xp-gained-badge">⭐ +<span id="cel-xp">0</span> XP earned!</div>
+    <div class="celebrate-actions">
+      <button class="btn btn-coral btn-lg" onclick="startQuiz()">🎮 Play Again</button>
+      <button class="btn btn-ghost btn-md" onclick="showScreen('dashboard')">🏠 Dashboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ BOTTOM NAV (mobile) ═══ -->
+<div id="bottomnav">
+  <div class="bn-inner">
+    <button class="bn-btn active" onclick="showScreen('dashboard')"><span class="bn-icon">🏠</span>Home</button>
+    <button class="bn-btn" onclick="startLearn()"><span class="bn-icon">📖</span>Learn</button>
+    <button class="bn-btn" onclick="startQuiz()"><span class="bn-icon">🎮</span>Quiz</button>
+    <button class="bn-btn" onclick="showScreen('mywords')"><span class="bn-icon">📝</span>My Words</button>
+  </div>
+</div>
+
+<!-- ═══ XP POP ═══ -->
+<div class="xp-pop" id="xp-pop">+10 XP ⭐</div>
+
+<script>
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+const state = {
+  userId: localStorage.getItem('ww_userId'),
+  user: null,
+  selectedGrade: 3,
+  selectedAvatar: '⭐',
+  allWords: [],
+  learnWords: [],
+  learnIdx: 0,
+  practicePile: [],
+  quizWords: [],
+  quizIdx: 0,
+  quizScore: 0,
+  quizXP: 0,
+  currentOptions: [],
+  correctDef: '',
+  currentFilter: 'all',
+};
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+(async () => {
+  // Fetch all words once
+  try {
+    const r = await fetch('/api/words/all');
+    state.allWords = await r.json();
+  } catch { state.allWords = []; }
+
+  if (state.userId) {
+    try {
+      const r = await fetch(`/api/users/${state.userId}`);
+      if (r.ok) {
+        state.user = await r.json();
+        initApp();
+        return;
+      }
+    } catch {}
+  }
+  // No valid user — show onboarding
+  showScreen('onboard');
+})();
+
+function initApp() {
+  document.getElementById('topbar').style.display = 'flex';
+  updateTopbar();
+  loadDashboard();
+  showScreen('dashboard');
+}
+
+// ══════════════════════════════════════════
+// SCREEN ROUTING
+// ══════════════════════════════════════════
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById(`screen-${name}`);
+  if (target) target.classList.add('active');
+
+  // Update bottom nav
+  const map = { dashboard: 0, learn: 1, quiz: 2, mywords: 3 };
+  document.querySelectorAll('.bn-btn').forEach((b, i) =>
+    b.classList.toggle('active', i === map[name])
+  );
+  window.scrollTo(0, 0);
+
+  if (name === 'mywords') renderMyWords();
+}
+
+// ══════════════════════════════════════════
+// ONBOARDING
+// ══════════════════════════════════════════
+document.querySelectorAll('.grade-btn').forEach(btn =>
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.grade-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.selectedGrade = parseInt(btn.dataset.grade);
+  })
+);
+
+document.querySelectorAll('.avatar-btn').forEach(btn =>
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.avatar-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.selectedAvatar = btn.dataset.avatar;
+  })
+);
+
+document.getElementById('btn-start').addEventListener('click', async () => {
+  const name = document.getElementById('inp-name').value.trim();
+  const errEl = document.getElementById('err-name');
+  if (!name) { errEl.classList.add('show'); document.getElementById('inp-name').focus(); return; }
+  errEl.classList.remove('show');
+
+  try {
+    const r = await fetch('/api/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, grade: state.selectedGrade, avatar: state.selectedAvatar }),
+    });
+    state.user = await r.json();
+    state.userId = state.user.id;
+    localStorage.setItem('ww_userId', state.userId);
+    initApp();
+  } catch (e) {
+    alert('Could not connect to the server. Please refresh and try again.');
+  }
+});
+
+document.getElementById('inp-name').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('btn-start').click();
+});
+
+// ══════════════════════════════════════════
+// TOPBAR + DASHBOARD
+// ══════════════════════════════════════════
+function updateTopbar() {
+  const u = state.user;
+  if (!u) return;
+  const xpInLevel = (u.xp || 0) % 100;
+  document.getElementById('tb-level').textContent = `Level ${u.level || 1}`;
+  document.getElementById('tb-xp-text').textContent = `${u.xp || 0} XP`;
+  document.getElementById('tb-xp-fill').style.width = `${xpInLevel}%`;
+  document.getElementById('tb-streak').textContent = `🔥 ${u.streak || 1} day${u.streak === 1 ? '' : 's'}`;
+  document.getElementById('tb-avatar').textContent = u.avatar || '⭐';
+  document.getElementById('tb-name').textContent = u.name;
+}
+
+async function loadDashboard() {
+  const u = state.user;
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('dash-greeting').textContent = `${greeting}, ${u.name}! 👋`;
+
+  const streak = u.streak || 1;
+  const subs = [
+    'Ready for today\'s word adventure?',
+    `🔥 ${streak}-day streak — keep it going!`,
+    `You know ${(u.learnedWords||[]).length} words so far — amazing!`,
+  ];
+  document.getElementById('dash-sub').textContent = subs[Math.min(streak - 1, subs.length - 1)];
+
+  document.getElementById('dash-xp').textContent = `${u.xp || 0} XP`;
+  document.getElementById('dash-words').textContent = `${(u.learnedWords||[]).length} word${(u.learnedWords||[]).length === 1 ? '' : 's'} learned`;
+  document.getElementById('dash-level').textContent = `Level ${u.level || 1}`;
+
+  const xpInLevel = (u.xp || 0) % 100;
+  document.getElementById('prog-fill').style.width = `${xpInLevel}%`;
+  document.getElementById('prog-sub').textContent = `${xpInLevel} / 100 XP to Level ${(u.level||1)+1}`;
+  document.getElementById('prog-lv-cur').textContent = `Level ${u.level || 1}`;
+  document.getElementById('prog-lv-next').textContent = `Level ${(u.level||1)+1} (${((u.level||1))*100} XP)`;
+
+  // Word of the day
+  try {
+    const r = await fetch('/api/word-of-day');
+    const w = await r.json();
+    if (w) {
+      document.getElementById('wotd-emoji').textContent = w.emoji;
+      document.getElementById('wotd-word').textContent = w.word;
+      document.getElementById('wotd-phonetic').textContent = w.phonetic;
+      document.getElementById('wotd-def').textContent = w.definition;
+    }
+  } catch {}
+}
+
+// ══════════════════════════════════════════
+// LEARN MODE
+// ══════════════════════════════════════════
+async function startLearn() {
+  const u = state.user;
+  const grade = u.grade || 3;
+  const exclude = (u.learnedWords || []).join(',');
+
+  let words;
+  try {
+    const url = `/api/words?grade=${grade}&count=8${exclude ? '&exclude=' + exclude : ''}`;
+    const r = await fetch(url);
+    words = await r.json();
+  } catch { words = []; }
+
+  // If all learned, pick any grade-appropriate words
+  if (words.length === 0) {
+    try {
+      const r = await fetch(`/api/words?grade=${grade}&count=8`);
+      words = await r.json();
+    } catch { words = []; }
+  }
+
+  if (words.length === 0) {
+    alert('No words available. Please try again!');
+    return;
+  }
+
+  state.learnWords = words;
+  state.learnIdx = 0;
+  state.practicePile = [];
+  renderLearnCard();
+  showScreen('learn');
+}
+
+function renderLearnCard() {
+  const words = state.learnWords;
+  const total = words.length;
+  const idx = state.learnIdx;
+  if (idx >= total) {
+    // All done — prompt quiz
+    showLearnComplete();
+    return;
+  }
+  const w = words[idx];
+  document.getElementById('lc-emoji').textContent = w.emoji;
+  document.getElementById('lc-word').textContent = w.word;
+  document.getElementById('lc-phonetic').textContent = w.phonetic;
+  document.getElementById('lc-pos').textContent = w.partOfSpeech;
+  document.getElementById('lc-def').textContent = w.definition;
+  document.getElementById('lc-example').textContent = `"${w.example}"`;
+  document.getElementById('learn-counter').textContent = `${idx + 1} / ${total}`;
+  document.getElementById('learn-prog-fill').style.width = `${((idx + 1) / total) * 100}%`;
+}
+
+async function learnAction(gotIt) {
+  const w = state.learnWords[state.learnIdx];
+  if (gotIt) {
+    try {
+      const r = await fetch(`/api/users/${state.userId}/learn`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ wordId: w.id }),
+      });
+      const updated = await r.json();
+      state.user = updated;
+      updateTopbar();
+      if (updated.xpGained > 0) showXpPop(updated.xpGained);
+    } catch {}
+    state.learnIdx++;
+  } else {
+    // Push to practice pile and advance
+    state.practicePile.push(w);
+    state.learnWords.push(w);
+    state.learnIdx++;
+  }
+  renderLearnCard();
+}
+
+function showLearnComplete() {
+  // Show small celebration then offer quiz
+  document.getElementById('cel-emoji').textContent = '📖';
+  document.getElementById('cel-title').textContent = 'Words Learned! 🎉';
+  document.getElementById('cel-message').textContent = `You studied ${state.learnWords.filter((v,i,a)=>a.findIndex(x=>x.id===v.id)===i).length} words today. Ready to test yourself?`;
+  document.getElementById('cel-score').textContent = `${state.learnWords.filter((v,i,a)=>a.findIndex(x=>x.id===v.id)===i).length}`;
+  document.querySelector('.score-circle .sc-label').textContent = 'Words';
+  document.getElementById('cel-xp').textContent = state.learnWords.filter((v,i,a)=>a.findIndex(x=>x.id===v.id)===i).length * 5;
+  document.querySelector('.celebrate-actions').innerHTML = `
+    <button class="btn btn-coral btn-lg" onclick="startQuiz()">🎮 Take a Quiz!</button>
+    <button class="btn btn-ghost btn-md" onclick="showScreen('dashboard')">🏠 Dashboard</button>
+  `;
+  showScreen('celebrate');
+  refreshUser();
+}
+
+// ══════════════════════════════════════════
+// QUIZ MODE
+// ══════════════════════════════════════════
+async function startQuiz() {
+  const u = state.user;
+  const grade = u.grade || 3;
+  const learned = u.learnedWords || [];
+
+  // Prefer learned words, fallback to any grade words
+  let pool;
+  if (learned.length >= 4) {
+    pool = state.allWords.filter(w => learned.includes(w.id));
+  } else {
+    pool = state.allWords.filter(w => w.grade <= grade);
+  }
+
+  if (pool.length < 4) {
+    pool = state.allWords.filter(w => w.grade <= Math.max(grade, 3));
+  }
+  if (pool.length < 4) {
+    alert('Learn at least 4 words first before taking a quiz!');
+    return startLearn();
+  }
+
+  // Shuffle and pick up to 8
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  state.quizWords = shuffled.slice(0, Math.min(8, shuffled.length));
+  state.quizIdx = 0;
+  state.quizScore = 0;
+  state.quizXP = 0;
+
+  document.querySelector('.score-circle .sc-label').textContent = 'Correct';
+  document.querySelector('.celebrate-actions').innerHTML = `
+    <button class="btn btn-coral btn-lg" onclick="startQuiz()">🎮 Play Again</button>
+    <button class="btn btn-ghost btn-md" onclick="showScreen('dashboard')">🏠 Dashboard</button>
+  `;
+
+  renderQuizQuestion();
+  showScreen('quiz');
+}
+
+function renderQuizQuestion() {
+  const words = state.quizWords;
+  const idx = state.quizIdx;
+  if (idx >= words.length) { endQuiz(); return; }
+
+  const w = words[idx];
+  state.correctDef = w.definition;
+
+  // Generate 3 distractors (different words, different definitions)
+  const others = state.allWords
+    .filter(x => x.id !== w.id)
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 3);
+  const options = [w.definition, ...others.map(x => x.definition)]
+    .sort(() => Math.random() - 0.5);
+  state.currentOptions = options;
+
+  document.getElementById('q-word').textContent = w.word;
+  document.getElementById('q-emoji').textContent = w.emoji;
+  document.getElementById('quiz-counter').textContent = `Question ${idx + 1} / ${words.length}`;
+  document.getElementById('quiz-score-disp').textContent = state.quizScore;
+
+  const btns = document.querySelectorAll('.option-btn');
+  const letters = ['A','B','C','D'];
+  btns.forEach((btn, i) => {
+    btn.className = 'option-btn';
+    btn.disabled = false;
+    btn.querySelector('.option-letter').textContent = letters[i];
+    btn.querySelector('.option-text').textContent = options[i];
+  });
+
+  document.getElementById('feedback-box').className = 'feedback-box';
+  document.getElementById('feedback-box').innerHTML = '';
+  const nextBtn = document.getElementById('btn-next-q');
+  nextBtn.disabled = true;
+  nextBtn.textContent = idx < words.length - 1 ? 'Next Question →' : 'See Results!';
+}
+
+async function selectOption(btn) {
+  const options = document.querySelectorAll('.option-btn');
+  options.forEach(b => b.disabled = true);
+
+  const selectedDef = btn.querySelector('.option-text').textContent;
+  const correct = selectedDef === state.correctDef;
+  const w = state.quizWords[state.quizIdx];
+
+  if (correct) {
+    btn.classList.add('correct');
+    state.quizScore++;
+    state.quizXP += 10;
+    document.getElementById('feedback-box').className = 'feedback-box correct-fb';
+    document.getElementById('feedback-box').innerHTML = `✅ <div><strong>Correct!</strong> "${w.word}" means: ${w.definition}</div>`;
+    showXpPop(10);
+  } else {
+    btn.classList.add('wrong');
+    options.forEach(b => {
+      if (b.querySelector('.option-text').textContent === state.correctDef) b.classList.add('correct');
+    });
+    document.getElementById('feedback-box').className = 'feedback-box wrong-fb';
+    document.getElementById('feedback-box').innerHTML = `❌ <div><strong>Not quite.</strong> The correct answer: ${w.definition}</div>`;
+  }
+
+  // Save to backend
+  try {
+    const r = await fetch(`/api/users/${state.userId}/quiz`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ wordId: w.id, correct }),
+    });
+    const updated = await r.json();
+    state.user = updated;
+    updateTopbar();
+  } catch {}
+
+  document.getElementById('btn-next-q').disabled = false;
+}
+
+function nextQuestion() {
+  state.quizIdx++;
+  renderQuizQuestion();
+}
+
+function endQuiz() {
+  const total = state.quizWords.length;
+  const score = state.quizScore;
+  const pct = Math.round((score / total) * 100);
+
+  let emoji = '🎉', title = 'Fantastic!', msg = '';
+  if (pct === 100) { emoji = '🏆'; title = 'Perfect Score!'; msg = 'You got every single answer right. You\'re a Word Wizard!'; }
+  else if (pct >= 75) { emoji = '🎉'; title = 'Amazing Work!'; msg = `You scored ${score} out of ${total}. You're really getting it!`; }
+  else if (pct >= 50) { emoji = '👍'; title = 'Good Job!'; msg = `You scored ${score} out of ${total}. Keep practicing to improve!`; }
+  else { emoji = '💪'; title = 'Keep Going!'; msg = `You scored ${score} out of ${total}. Every expert was once a beginner!`; }
+
+  document.getElementById('cel-emoji').textContent = emoji;
+  document.getElementById('cel-title').textContent = title;
+  document.getElementById('cel-message').textContent = msg;
+  document.getElementById('cel-score').textContent = `${score}/${total}`;
+  document.getElementById('cel-xp').textContent = state.quizXP;
+
+  showScreen('celebrate');
+  if (pct >= 75) launchConfetti();
+  refreshUser();
+}
+
+// ══════════════════════════════════════════
+// MY WORDS
+// ══════════════════════════════════════════
+function renderMyWords() {
+  const u = state.user;
+  const learned = u?.learnedWords || [];
+  const mastered = u?.masteredWords || [];
+  const filter = state.currentFilter;
+
+  let words = state.allWords.filter(w => learned.includes(w.id));
+  if (filter === 'mastered') words = words.filter(w => mastered.includes(w.id));
+  if (filter === 'learning') words = words.filter(w => !mastered.includes(w.id));
+
+  const grid = document.getElementById('my-words-grid');
+  if (words.length === 0) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
+      <span class="es-emoji">${filter === 'all' ? '📚' : filter === 'mastered' ? '⭐' : '📖'}</span>
+      <h3>${filter === 'all' ? 'No words yet!' : filter === 'mastered' ? 'No mastered words yet!' : 'No words in progress!'}</h3>
+      <p>${filter === 'all' ? 'Start learning to build your word collection.' : 'Take quizzes to master your words.'}</p>
+      <button class="btn btn-coral btn-md" onclick="startLearn()" style="margin-top:16px;">Learn Words →</button>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = words.map(w => {
+    const isMastered = mastered.includes(w.id);
+    const badge = isMastered
+      ? '<span class="mastery-badge mastery-mastered">⭐ Mastered</span>'
+      : '<span class="mastery-badge mastery-learning">📖 Learning</span>';
+    return `<div class="card mw-card">
+      <span class="mw-emoji">${w.emoji}</span>
+      <div class="mw-word">${w.word}</div>
+      <div class="mw-def">${w.definition}</div>
+      ${badge}
+    </div>`;
+  }).join('');
+}
+
+function filterWords(el, filter) {
+  state.currentFilter = filter;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderMyWords();
+}
+
+// ══════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════
+function showXpPop(xp) {
+  const el = document.getElementById('xp-pop');
+  el.textContent = `+${xp} XP ⭐`;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+async function refreshUser() {
+  try {
+    const r = await fetch(`/api/users/${state.userId}`);
+    if (r.ok) {
+      state.user = await r.json();
+      updateTopbar();
+      loadDashboard();
+    }
+  } catch {}
+}
+
+function launchConfetti() {
+  const colors = ['#FF5F57','#FFB800','#00C9A7','#8B5CF6','#FF9F43'];
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `
+      left:${Math.random()*100}vw;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration:${1.5+Math.random()*2}s;
+      animation-delay:${Math.random()*0.5}s;
+      transform:rotate(${Math.random()*360}deg);
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+}
+</script>
+</body>
+</html>
