@@ -1,3 +1,9 @@
 node_modules/
 temporary screenshots/
 .claude/
+
+# SQLite database files (runtime data, not source code)
+data/wordwiz.db
+data/wordwiz.db-shm
+data/wordwiz.db-wal
+data/users.json.migrated
