@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WordWiz Kids — Learn Words, Love Learning</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --coral:   #FF5F57;
+      --yellow:  #FFB800;
+      --teal:    #00C9A7;
+      --purple:  #8B5CF6;
+      --bg:      #FFFBF5;
+      --dark:    #1A1A2E;
+      --card-bg: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg);
+      color: var(--dark);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .brand {
+      font-family: 'Baloo 2', sans-serif;
+    }
+
+    /* ─── Grain texture overlay ─── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 16px 0;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+    nav.scrolled {
+      background: rgba(255,251,245,0.92);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 2px 20px rgba(26,26,46,0.08);
+    }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      font-family: 'Baloo 2', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--dark);
+      text-decoration: none;
+    }
+    .logo span { color: var(--coral); }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--dark);
+      text-decoration: none;
+      opacity: 0.75;
+      transition: opacity 0.2s ease;
+    }
+    .nav-links a:hover { opacity: 1; }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--coral);
+      color: #fff;
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 12px 28px;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 0 #c93d36, 0 6px 20px rgba(255,95,87,0.35);
+      transition: transform 0.15s cubic-bezier(0.34,1.56,0.64,1),
+                  box-shadow 0.15s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #c93d36, 0 10px 28px rgba(255,95,87,0.4);
+    }
+    .btn-primary:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 0 #c93d36, 0 4px 12px rgba(255,95,87,0.3);
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--dark);
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 12px 28px;
+      border-radius: 50px;
+      border: 2.5px solid rgba(26,26,46,0.15);
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .btn-secondary:hover {
+      border-color: var(--coral);
+      color: var(--coral);
+      transform: translateY(-2px);
+    }
+    .btn-secondary:active { transform: translateY(1px); }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding: 120px 24px 80px;
+    }
+
+    /* Layered radial gradients */
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 70% 50%, rgba(255,95,87,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 80% at 20% 30%, rgba(0,201,167,0.10) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 50% at 85% 85%, rgba(139,92,246,0.10) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 10% 80%, rgba(255,184,0,0.12) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,184,0,0.15);
+      border: 1.5px solid rgba(255,184,0,0.4);
+      color: #B07800;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 6px 16px;
+      border-radius: 50px;
+      margin-bottom: 20px;
+      letter-spacing: 0.02em;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 5vw, 4.2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: var(--dark);
+      margin-bottom: 24px;
+    }
+    .hero h1 .highlight {
+      color: var(--coral);
+      position: relative;
+      display: inline-block;
+    }
+    .hero h1 .highlight::after {
+      content: '';
+      position: absolute;
+      bottom: 2px; left: 0; right: 0;
+      height: 6px;
+      background: rgba(255,95,87,0.2);
+      border-radius: 3px;
+    }
+    .hero p {
+      font-size: 1.15rem;
+      line-height: 1.7;
+      color: rgba(26,26,46,0.65);
+      margin-bottom: 36px;
+      max-width: 480px;
+    }
+    .hero-ctas { display: flex; gap: 16px; flex-wrap: wrap; }
+
+    .hero-stats {
+      display: flex;
+      gap: 32px;
+      margin-top: 48px;
+      padding-top: 32px;
+      border-top: 1.5px solid rgba(26,26,46,0.08);
+    }
+    .stat-item .num {
+      font-family: 'Baloo 2', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--dark);
+      letter-spacing: -0.03em;
+    }
+    .stat-item .label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: rgba(26,26,46,0.5);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* ─── Floating letters art ─── */
+    .hero-art {
+      position: relative;
+      height: 520px;
+    }
+    .letter-card {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 20px;
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .main-card {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -55%);
+      width: 280px;
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow:
+        0 1px 2px rgba(26,26,46,0.04),
+        0 4px 12px rgba(26,26,46,0.06),
+        0 20px 48px rgba(26,26,46,0.10);
+      border: 1.5px solid rgba(26,26,46,0.06);
+    }
+    .word-of-day-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(26,26,46,0.4);
+      margin-bottom: 12px;
+    }
+    .word-display {
+      font-family: 'Baloo 2', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--dark);
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+    .phonetic {
+      font-size: 0.85rem;
+      color: rgba(26,26,46,0.45);
+      font-style: italic;
+      margin-bottom: 14px;
+    }
+    .word-def {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: rgba(26,26,46,0.7);
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      background: rgba(255,95,87,0.06);
+      border-radius: 12px;
+      border-left: 3px solid var(--coral);
+    }
+    .word-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 50px;
+    }
+    .tag-coral { background: rgba(255,95,87,0.12); color: #c93d36; }
+    .tag-teal  { background: rgba(0,201,167,0.12); color: #009c82; }
+    .tag-yellow{ background: rgba(255,184,0,0.15); color: #B07800; }
+
+    @keyframes float1 {
+      0%, 100% { transform: translateY(0px) rotate(-5deg); }
+      50%       { transform: translateY(-14px) rotate(-5deg); }
+    }
+    @keyframes float2 {
+      0%, 100% { transform: translateY(0px) rotate(8deg); }
+      50%       { transform: translateY(-18px) rotate(8deg); }
+    }
+    @keyframes float3 {
+      0%, 100% { transform: translateY(0px) rotate(-12deg); }
+      50%       { transform: translateY(-10px) rotate(-12deg); }
+    }
+    @keyframes float4 {
+      0%, 100% { transform: translateY(0px) rotate(6deg); }
+      50%       { transform: translateY(-16px) rotate(6deg); }
+    }
+    @keyframes bounce-in {
+      0%   { opacity: 0; transform: scale(0.5) translateY(20px); }
+      70%  { transform: scale(1.05) translateY(-4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .lc1 { animation: float1 3.2s ease-in-out infinite; }
+    .lc2 { animation: float2 3.8s ease-in-out infinite 0.4s; }
+    .lc3 { animation: float3 2.9s ease-in-out infinite 0.8s; }
+    .lc4 { animation: float4 3.5s ease-in-out infinite 1.2s; }
+    .lc5 { animation: float1 4.1s ease-in-out infinite 0.6s; }
+    .lc6 { animation: float2 3.3s ease-in-out infinite 1.5s; }
+
+    /* ─── SECTION SHARED ─── */
+    section { padding: 96px 24px; }
+    .section-inner { max-width: 1200px; margin: 0 auto; }
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--coral);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: 'Baloo 2', sans-serif;
+      font-size: clamp(2rem, 3.5vw, 2.8rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      color: var(--dark);
+      margin-bottom: 16px;
+    }
+    .section-sub {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: rgba(26,26,46,0.6);
+      max-width: 540px;
+    }
+    .section-header { margin-bottom: 56px; }
+    .section-header.centered { text-align: center; }
+    .section-header.centered .section-sub { margin: 0 auto; }
+
+    /* ─── FEATURES ─── */
+    .features-bg {
+      background: var(--dark);
+      position: relative;
+      overflow: hidden;
+    }
+    .features-bg::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 70% 60% at 80% 20%, rgba(255,95,87,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 70% at 10% 80%, rgba(0,201,167,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 50% 50%, rgba(139,92,246,0.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .features-bg .section-label { color: var(--teal); }
+    .features-bg .section-title { color: #fff; }
+    .features-bg .section-sub { color: rgba(255,255,255,0.55); }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .feature-card {
+      background: rgba(255,255,255,0.05);
+      border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 32px 28px;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      cursor: default;
+    }
+    .feature-card:hover {
+      background: rgba(255,255,255,0.09);
+      border-color: rgba(255,255,255,0.18);
+      transform: translateY(-4px);
+    }
+    .feature-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+    .feature-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+    .feature-card p {
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: rgba(255,255,255,0.5);
+    }
+
+    /* ─── HOW IT WORKS ─── */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px;
+      position: relative;
+    }
+    .steps-grid::before {
+      content: '';
+      position: absolute;
+      top: 36px; left: calc(16.66% + 20px); right: calc(16.66% + 20px);
+      height: 2px;
+      background: linear-gradient(90deg, var(--coral), var(--teal));
+      border-radius: 1px;
+    }
+    .step-card {
+      text-align: center;
+      position: relative;
+    }
+    .step-num {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Baloo 2', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #fff;
+      margin: 0 auto 24px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15), 0 0 0 6px rgba(255,255,255,1), 0 0 0 8px rgba(255,95,87,0.15);
+    }
+    .step-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+    .step-card p {
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: rgba(26,26,46,0.6);
+    }
+
+    /* ─── SHOWCASE: Word Cards ─── */
+    .showcase-bg {
+      background: linear-gradient(160deg, #FFF8F0 0%, #FFF3F3 50%, #F0FFF9 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .showcase-bg::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 50% 60% at 90% 10%, rgba(255,95,87,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 50% at 5% 90%, rgba(0,201,167,0.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .word-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+    .wcard {
+      background: #fff;
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      border: 1.5px solid rgba(26,26,46,0.06);
+      box-shadow:
+        0 1px 2px rgba(26,26,46,0.03),
+        0 4px 12px rgba(26,26,46,0.05),
+        0 16px 32px rgba(26,26,46,0.06);
+      transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.25s ease;
+      cursor: default;
+    }
+    .wcard:hover {
+      transform: translateY(-6px);
+      box-shadow:
+        0 2px 4px rgba(26,26,46,0.04),
+        0 8px 24px rgba(26,26,46,0.08),
+        0 24px 48px rgba(26,26,46,0.10);
+    }
+    .wcard-emoji {
+      font-size: 2.6rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .wcard-word {
+      font-family: 'Baloo 2', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--dark);
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+    .wcard-level {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 50px;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+    .wcard-def {
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: rgba(26,26,46,0.55);
+    }
+
+    /* ─── TESTIMONIALS ─── */
+    .testi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .testi-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 28px 24px;
+      border: 1.5px solid rgba(26,26,46,0.07);
+      box-shadow:
+        0 1px 2px rgba(26,26,46,0.03),
+        0 4px 12px rgba(26,26,46,0.05),
+        0 16px 36px rgba(26,26,46,0.06);
+      transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .testi-card:hover { transform: translateY(-4px); }
+    .stars { color: var(--yellow); font-size: 1rem; margin-bottom: 14px; letter-spacing: 2px; }
+    .testi-text {
+      font-size: 0.92rem;
+      line-height: 1.7;
+      color: rgba(26,26,46,0.7);
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+    .testi-author { display: flex; align-items: center; gap: 12px; }
+    .testi-avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #fff;
+      font-family: 'Baloo 2', sans-serif;
+    }
+    .testi-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--dark);
+    }
+    .testi-role {
+      font-size: 0.78rem;
+      color: rgba(26,26,46,0.45);
+    }
+
+    /* ─── CTA ─── */
+    .cta-section {
+      background: var(--coral);
+      position: relative;
+      overflow: hidden;
+      padding: 100px 24px;
+      text-align: center;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 80% at 20% 50%, rgba(255,255,255,0.12) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 60% at 80% 30%, rgba(255,184,0,0.2) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .cta-inner { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; }
+    .cta-section h2 {
+      font-family: 'Baloo 2', sans-serif;
+      font-size: clamp(2.2rem, 4vw, 3.2rem);
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 20px;
+    }
+    .cta-section p {
+      font-size: 1.1rem;
+      line-height: 1.7;
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 36px;
+    }
+    .btn-white {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      color: var(--coral);
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 14px 32px;
+      border-radius: 50px;
+      text-decoration: none;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.15), 0 8px 32px rgba(0,0,0,0.15);
+      transition: transform 0.15s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.15s ease;
+    }
+    .btn-white:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 7px 0 rgba(0,0,0,0.15), 0 12px 40px rgba(0,0,0,0.2);
+    }
+    .btn-white:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.15), 0 4px 16px rgba(0,0,0,0.12);
+    }
+    .cta-trust {
+      margin-top: 24px;
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--dark);
+      padding: 64px 24px 40px;
+      color: rgba(255,255,255,0.5);
+    }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+      padding-bottom: 48px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .footer-brand-desc {
+      font-size: 0.9rem;
+      line-height: 1.7;
+      margin-top: 16px;
+      color: rgba(255,255,255,0.4);
+      max-width: 280px;
+    }
+    .footer-col h4 {
+      font-family: 'Baloo 2', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 16px;
+      letter-spacing: 0.04em;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col a {
+      font-size: 0.87rem;
+      color: rgba(255,255,255,0.4);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .footer-col a:hover { color: rgba(255,255,255,0.85); }
+    .footer-bottom {
+      padding-top: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      .hero-inner       { grid-template-columns: 1fr; gap: 48px; }
+      .hero-art         { height: 380px; }
+      .feature-grid     { grid-template-columns: 1fr 1fr; }
+      .steps-grid       { grid-template-columns: 1fr; gap: 32px; }
+      .steps-grid::before { display: none; }
+      .word-cards-grid  { grid-template-columns: repeat(2, 1fr); }
+      .testi-grid       { grid-template-columns: 1fr; }
+      .footer-top       { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .nav-links        { display: none; }
+      .feature-grid     { grid-template-columns: 1fr; }
+      .word-cards-grid  { grid-template-columns: repeat(2, 1fr); }
+      .hero-stats       { flex-wrap: wrap; gap: 20px; }
+      .footer-top       { grid-template-columns: 1fr; }
+      .footer-bottom    { flex-direction: column; gap: 12px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════ NAV ═══════════ -->
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a href="#" class="logo">Word<span>Wiz</span> Kids</a>
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how-it-works">How it Works</a></li>
+        <li><a href="#words">Word Cards</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+      </ul>
+      <a href="#start" class="btn-primary">Start for Free →</a>
+    </div>
+  </nav>
+
+  <!-- ═══════════ HERO ═══════════ -->
+  <section class="hero">
+    <div class="hero-inner">
+      <!-- Left -->
+      <div>
+        <div class="hero-badge">
+          🏆 &nbsp;#1 Kids Vocabulary App · 2 Million Learners
+        </div>
+        <h1>
+          Where Every Word Becomes an
+          <span class="highlight">Adventure</span>
+        </h1>
+        <p>
+          WordWiz Kids makes vocabulary fun with games, stories, and daily challenges designed for children ages 5–12. Watch them go from "I don't know" to "I know that one!"
+        </p>
+        <div class="hero-ctas">
+          <a href="#start" class="btn-primary" style="font-size:1.05rem; padding:14px 32px;">
+            🚀 Start Learning Free
+          </a>
+          <a href="#how-it-works" class="btn-secondary">
+            ▶ See How It Works
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <div class="num">2M+</div>
+            <div class="label">Young Learners</div>
+          </div>
+          <div class="stat-item">
+            <div class="num">15K+</div>
+            <div class="label">Words & Phrases</div>
+          </div>
+          <div class="stat-item">
+            <div class="num">4.9★</div>
+            <div class="label">App Store Rating</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Floating art -->
+      <div class="hero-art">
+        <!-- Floating letter tiles -->
+        <div class="letter-card lc1" style="width:62px;height:62px;font-size:1.6rem;background:var(--coral);top:6%;left:5%;border-radius:16px;">A</div>
+        <div class="letter-card lc2" style="width:54px;height:54px;font-size:1.3rem;background:var(--yellow);color:#1A1A2E;top:12%;right:8%;border-radius:14px;">B</div>
+        <div class="letter-card lc3" style="width:58px;height:58px;font-size:1.4rem;background:var(--teal);top:72%;left:2%;border-radius:15px;">Z</div>
+        <div class="letter-card lc4" style="width:50px;height:50px;font-size:1.2rem;background:var(--purple);top:78%;right:6%;border-radius:13px;">Q</div>
+        <div class="letter-card lc5" style="width:48px;height:48px;font-size:1.1rem;background:#FF9F43;top:22%;left:18%;border-radius:12px;">K</div>
+        <div class="letter-card lc6" style="width:44px;height:44px;font-size:1rem;background:#00B4D8;top:60%;right:18%;border-radius:11px;">X</div>
+
+        <!-- Central word card -->
+        <div class="main-card">
+          <div class="word-of-day-label">✨ Word of the Day</div>
+          <div class="word-display">Luminous</div>
+          <div class="phonetic">/ˈluː.mɪ.nəs/</div>
+          <div class="word-def">Full of light; glowing and bright, like stars on a clear night.</div>
+          <div class="word-tags">
+            <span class="tag tag-coral">Adjective</span>
+            <span class="tag tag-teal">Grade 3–4</span>
+            <span class="tag tag-yellow">⭐ Featured</span>
+          </div>
+        </div>
+
+        <!-- Small XP badge -->
+        <div style="position:absolute;top:8%;left:50%;transform:translateX(-50%);background:#fff;border-radius:50px;padding:8px 18px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 20px rgba(26,26,46,0.12);font-family:'Baloo 2',sans-serif;font-weight:800;font-size:0.85rem;color:var(--dark);white-space:nowrap;">
+          🔥 <span>5-day streak!</span>
+        </div>
+
+        <!-- XP progress -->
+        <div style="position:absolute;bottom:14%;left:50%;transform:translateX(-50%);background:#fff;border-radius:16px;padding:14px 18px;width:240px;box-shadow:0 4px 20px rgba(26,26,46,0.12);">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+            <span style="font-size:0.78rem;font-weight:700;color:rgba(26,26,46,0.5);">Today's XP</span>
+            <span style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:0.78rem;color:var(--coral);">240 / 300</span>
+          </div>
+          <div style="height:8px;background:rgba(26,26,46,0.08);border-radius:4px;overflow:hidden;">
+            <div style="height:100%;width:80%;background:linear-gradient(90deg,var(--coral),#FF9F43);border-radius:4px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ FEATURES ═══════════ -->
+  <section id="features" class="features-bg">
+    <div class="section-inner">
+      <div class="section-header">
+        <div class="section-label">What We Offer</div>
+        <h2 class="section-title">Learning That Feels Like Play</h2>
+        <p class="section-sub">Every feature is designed by child development experts to maximize retention while keeping kids engaged and motivated.</p>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(255,95,87,0.15);">🎮</div>
+          <h3>Word Adventure Games</h3>
+          <p>Puzzle quests, matching challenges, and fill-in-the-blank stories that make every new word stick through active recall.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(0,201,167,0.15);">📚</div>
+          <h3>Leveled Word Lists</h3>
+          <p>Carefully curated vocabulary sets from Grade K–6, aligned with common core standards and adjusted to each child's pace.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(139,92,246,0.15);">🎙️</div>
+          <h3>Pronunciation Audio</h3>
+          <p>Crystal-clear native speaker audio for every word. Kids hear it, see it, say it — the triple-input method that supercharges memory.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(255,184,0,0.18);">⭐</div>
+          <h3>Daily Streaks & Rewards</h3>
+          <p>Badges, trophies, and animated celebrations for milestones keep kids coming back — without the pressure of performance.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(0,180,216,0.15);">👨‍👩‍👧</div>
+          <h3>Parent Dashboard</h3>
+          <p>Real-time insights on words learned, sessions completed, and areas where your child may need a little extra support.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(255,95,87,0.15);">🌍</div>
+          <h3>Multilingual Support</h3>
+          <p>Available in 12 languages. Bilingual families can toggle between languages to reinforce concepts across both languages.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ HOW IT WORKS ═══════════ -->
+  <section id="how-it-works">
+    <div class="section-inner">
+      <div class="section-header centered">
+        <div class="section-label">The Process</div>
+        <h2 class="section-title">Three Steps to Vocabulary Mastery</h2>
+        <p class="section-sub">Our proven learning loop is built on spaced repetition and active engagement — the same science used by the world's top educators.</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num" style="background:linear-gradient(135deg,var(--coral),#FF9F43);">1</div>
+          <h3>Discover New Words</h3>
+          <p>Each session introduces 5–8 new words with vivid illustrations, real-world example sentences, and audio pronunciation to build a rich mental model.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num" style="background:linear-gradient(135deg,var(--teal),#00B4D8);">2</div>
+          <h3>Play to Remember</h3>
+          <p>Mini-games, story puzzles, and drawing challenges reinforce each word through multiple modalities — seeing, hearing, reading, and doing.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num" style="background:linear-gradient(135deg,var(--purple),#EC4899);">3</div>
+          <h3>Review & Level Up</h3>
+          <p>Our smart spaced-repetition system resurfaces words just before they're forgotten, locking them into long-term memory for good.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ WORD CARDS SHOWCASE ═══════════ -->
+  <section id="words" class="showcase-bg">
+    <div class="section-inner">
+      <div class="section-header centered">
+        <div class="section-label">Sample Words</div>
+        <h2 class="section-title">Words Kids Actually Love</h2>
+        <p class="section-sub">From everyday essentials to delightfully unusual discoveries — our library has something for every curious mind.</p>
+      </div>
+
+      <div class="word-cards-grid">
+        <div class="wcard">
+          <span class="wcard-emoji">🌊</span>
+          <div class="wcard-word">Cascade</div>
+          <span class="wcard-level tag tag-teal">Grade 3</span>
+          <div class="wcard-def">A steep, rushing waterfall, or anything flowing downward in waves.</div>
+        </div>
+        <div class="wcard">
+          <span class="wcard-emoji">🦋</span>
+          <div class="wcard-word">Metamorphosis</div>
+          <span class="wcard-level tag tag-coral">Grade 5</span>
+          <div class="wcard-def">A complete change of form, like a caterpillar becoming a butterfly.</div>
+        </div>
+        <div class="wcard">
+          <span class="wcard-emoji">🌟</span>
+          <div class="wcard-word">Radiant</div>
+          <span class="wcard-level tag tag-yellow">Grade 2</span>
+          <div class="wcard-def">Sending out a warm, glowing light; also used to describe a bright smile.</div>
+        </div>
+        <div class="wcard">
+          <span class="wcard-emoji">🌿</span>
+          <div class="wcard-word">Flourish</div>
+          <span class="wcard-level tag tag-teal">Grade 4</span>
+          <div class="wcard-def">To grow well and be healthy and strong; to thrive and do really well.</div>
+        </div>
+        <div class="wcard">
+          <span class="wcard-emoji">🔬</span>
+          <div class="wcard-word">Curious</div>
+          <span class="wcard-level tag tag-yellow">Grade 1</span>
+          <div class="wcard-def">Very eager to learn or know about something; full of interesting wonder.</div>
+        </div>
+        <div class="wcard">
+          <span class="wcard-emoji">🏔️</span>
+          <div class="wcard-word">Formidable</div>
+          <span class="wcard-level tag tag-coral">Grade 6</span>
+          <div class="wcard-def">Inspiring fear or great respect; very large, powerful, or impressive.</div>
+        </div>
+        <div class="wcard">
+          <span class="wcard-emoji">🎵</span>
+          <div class="wcard-word">Melodious</div>
+          <span class="wcard-level tag tag-teal">Grade 4</span>
+          <div class="wcard-def">Having a pleasant, sweet sound; like a beautiful song that's lovely to hear.</div>
+        </div>
+        <div class="wcard">
+          <span class="wcard-emoji">💡</span>
+          <div class="wcard-word">Ponder</div>
+          <span class="wcard-level tag tag-yellow">Grade 3</span>
+          <div class="wcard-def">To think about something carefully and for a long time; to wonder deeply.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ TESTIMONIALS ═══════════ -->
+  <section id="reviews">
+    <div class="section-inner">
+      <div class="section-header centered">
+        <div class="section-label">What Families Say</div>
+        <h2 class="section-title">Loved by Kids, Trusted by Parents</h2>
+        <p class="section-sub">Hear from the families who've made WordWiz Kids part of their daily routine.</p>
+      </div>
+
+      <div class="testi-grid">
+        <div class="testi-card">
+          <div class="stars">★★★★★</div>
+          <p class="testi-text">"My 7-year-old asks to use WordWiz before bedtime. I never thought I'd have to convince her to stop learning! Her reading level jumped a full grade in 3 months."</p>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background:var(--coral);">S</div>
+            <div>
+              <div class="testi-name">Sarah M.</div>
+              <div class="testi-role">Mom of a 2nd grader · Chicago</div>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <div class="stars">★★★★★</div>
+          <p class="testi-text">"As a teacher, I've tried many vocab apps. WordWiz is the only one that aligns perfectly with curriculum standards AND keeps my students actually engaged during free choice."</p>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background:var(--teal);">D</div>
+            <div>
+              <div class="testi-name">David K.</div>
+              <div class="testi-role">3rd Grade Teacher · Austin</div>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <div class="stars">★★★★★</div>
+          <p class="testi-text">"Our twins use it together — they compete on the leaderboard and now quiz each other at dinner. The parent dashboard lets me see exactly what they've learned each day."</p>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background:var(--purple);">R</div>
+            <div>
+              <div class="testi-name">Rachel T.</div>
+              <div class="testi-role">Parent of twins · Seattle</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ CTA ═══════════ -->
+  <section id="start" class="cta-section">
+    <div class="cta-inner">
+      <h2>Ready to Build a Word Wizard?</h2>
+      <p>Join over 2 million kids who are discovering the joy of words every single day. Free forever for families — no credit card needed.</p>
+      <a href="#" class="btn-white" style="font-size:1.1rem;padding:16px 40px;">
+        🎉 Create Free Account
+      </a>
+      <div class="cta-trust">
+        <span>✅ Free to start</span>
+        <span>·</span>
+        <span>✅ No ads, ever</span>
+        <span>·</span>
+        <span>✅ Safe for kids</span>
+        <span>·</span>
+        <span>✅ COPPA compliant</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ FOOTER ═══════════ -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div>
+          <a href="#" class="logo" style="font-size:1.4rem;">Word<span>Wiz</span> Kids</a>
+          <p class="footer-brand-desc">Building vocabulary, one word at a time. Helping children discover the power and joy of language since 2021.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#">Features</a></li>
+            <li><a href="#">Word Library</a></li>
+            <li><a href="#">For Schools</a></li>
+            <li><a href="#">Pricing</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Press Kit</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Support</h4>
+          <ul>
+            <li><a href="#">Help Center</a></li>
+            <li><a href="#">Contact Us</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Use</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 WordWiz Kids. All rights reserved.</span>
+        <span>Made with ❤️ for curious young minds.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Sticky nav scroll effect
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 20);
+    }, { passive: true });
+
+    // Animate elements on scroll (intersection observer)
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.feature-card, .step-card, .wcard, .testi-card').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(24px)';
+      el.style.transition = 'opacity 0.5s ease, transform 0.5s cubic-bezier(0.34,1.56,0.64,1)';
+      observer.observe(el);
+    });
+
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
